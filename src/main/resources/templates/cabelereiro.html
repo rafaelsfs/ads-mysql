@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Cabeleireiro</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <h1>Cadastro de Cabeleireiro</h1>
+    <form id="cabeleireiroForm">
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" required>
+
+        <label for="telefone">Telefone:</label>
+        <input type="tel" id="telefone" name="telefone" required>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <!-- Botão para voltar ao index.html -->
+    <button onclick="location.href='/'" style="margin-top: 20px; padding: 10px 20px;">
+        Voltar para Lista
+    </button>
+
+    <h2>Lista de Cabeleireiros</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Cabelereiro</th>
+                <th>Telefone</th>
+            </tr>
+        </thead>
+        <tbody>
+            {#each cabelereiros}
+            <tr>
+                <td>{it.nome}</td>
+                <td>{it.telefone}</td>
+            </tr>
+            {/each}
+        </tbody>
+    </table>
+
+    <script>
+        document.getElementById('cabeleireiroForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            // Captura os dados do formulário
+            const nome = document.getElementById('nome').value;
+            const telefone = document.getElementById('telefone').value;
+
+            // Cria um objeto JSON
+            const cabelereiro = {
+                nome: nome,
+                telefone: telefone
+            };
+
+            // Envia o JSON para o backend
+            fetch('/resources/cabelereiros/incluir', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(cabelereiro)
+            })
+                .then(response => {
+                    if (response.status === 201) {
+                        alert('Cabeleireiro cadastrado com sucesso!');
+                        // Limpa os campos do formulário
+                        document.getElementById('cabeleireiroForm').reset();
+                        // Recarrega a página para atualizar a tabela
+                        location.reload();
+                    } else if (response.status === 409) {
+                        alert('Erro: Cabeleireiro com este nome já existe.');
+                    } else {
+                        alert('Erro ao cadastrar cabeleireiro.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Erro ao cadastrar cabeleireiro.');
+                });
+        });
+    </script>
+</body>
+
+</html>

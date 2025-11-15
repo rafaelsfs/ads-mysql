@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Agenda</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+<h1>Cadastro de Agenda</h1>
+<form id="agendaForm">
+    <label for="dataAgenda">Data:</label>
+    <input type="date" id="dataAgenda" name="dataAgenda" required>
+
+    <label for="hora">Hora:</label>
+    <input type="time" id="hora" name="hora" required>
+
+    <label for="valor">Valor:</label>
+    <input type="number" id="valor" name="valor" step="0.01" required>
+
+    <label for="cabeleireiro">Cabeleireiro:</label>
+    <select id="cabeleireiro" name="cabeleireiro" required>
+        {#each cabelereiros}
+        <option value="{it.id}">{it.nome}</option>
+        {/each}
+    </select>
+
+    <label for="pago">Pago:
+        <label> <input type="radio" name="pago" value="true" required> Sim </label>
+        <label> <input type="radio" name="pago" value="false" required> Não </label>
+    </label>
+
+    <button type="submit">Cadastrar</button>
+</form>
+
+<!-- Botão para voltar ao index.html -->
+<button onclick="location.href='/'" style="margin-top: 20px; padding: 10px 20px;">
+    Voltar para Lista
+</button>
+
+<h2>Lista de Agendas</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Data Hora</th>
+        <th>Valor</th>
+        <th>Cabelereiro</th>
+        <th>Pago</th>
+        <th>Ação</th>
+    </tr>
+    </thead>
+    <tbody>
+    {#each agendas}
+    <tr>
+        <td>{it.dataAgenda}</td>
+        <td>{it.valor}</td>
+        <td>{it.cabelereiroNome}</td>
+        <td>{it.pago}</td>
+        <td class="action-cell">
+            <button class="delete-button" onclick="confirmDeletion({it.id})">X</button>
+        </td>
+    </tr>
+    {/each}
+    </tbody>
+</table>
+
+<script>
+    document.getElementById('agendaForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        console.log(agendaForm)
+
+        // Captura os dados do formulário
+        const dataAgenda = document.getElementById('dataAgenda').value;
+        const hora = document.getElementById('hora').value;
+        const valor = document.getElementById('valor').value;
+        const cabeleireiro = document.getElementById('cabeleireiro').value;
+        const pago = document.querySelector('input[name="pago"]:checked');
+
+        // Cria o timestamp combinando data e hora
+        const timestamp = dataAgenda + "T" + hora + ":01";
+
+        console.log(timestamp)
+        console.log(valor)
+        console.log(cabeleireiro)
+        console.log(pago.value)
+
+        const agenda = {
+            dataAgenda: timestamp,
+            valor: valor,
+            cabelereiro: {
+                id: cabeleireiro
+            },
+            pago: pago.value
+        };
+
+        // Envia o JSON para o backend
+        fetch('/resources/agendas/incluir', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(agenda)
+        })
+            .then(response => {
+                if (response.status === 201) {
+                    alert('Agenda cadastrada com sucesso!');
+                    // Limpa os campos do formulário
+                    document.getElementById('agendaForm').reset();
+                    // Recarrega a página para atualizar a tabela
+                    location.reload();
+                } else if (response.status === 409) {
+                    alert('Erro ao cadastrar agenda.');
+                } else {
+                    alert(response.status + ' - Erro ao cadastrar agenda.');
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                alert('Erro ao cadastrar cabeleireiro.');
+            });
+    });
+
+    function confirmDeletion(id) {
+        if (confirm('Tem certeza que deseja excluir esta agenda?')) {
+            fetch('/resources/agendas/excluir', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ id: id })
+            })
+                .then(response => {
+                    if (response.status === 204) {
+                        alert('Agenda excluída com sucesso!');
+                        location.reload();
+                    } else if (response.status === 404) {
+                        alert('Agenda não encontrada.');
+                    } else {
+                        alert('Erro ao excluir agenda.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Erro ao excluir agenda.');
+                });
+        }
+    }
+</script>
+</body>
+
+</html>

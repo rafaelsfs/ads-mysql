@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Agenda Cabelereiro</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+
+    <h1>Bem-vindo às Listas de Cabeleireiros e Agendas</h1>
+
+    <h2>Lista de Agendas</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Data Hora</th>
+                <th>Valor</th>
+                <th>Cabelereiro</th>
+                <th>Pago</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {#each agendas}
+            <tr>
+                <td>{it.dataAgenda}</td>
+                <td>{it.valor}</td>
+                <td>{it.cabelereiroNome}</td>
+                <td>{it.pago}</td>
+                <td class="action-cell"><button class="delete-button" onclick="confirmDeletion({it.id})">X</button></td>
+            </tr>
+            {/each}
+        </tbody>
+    </table>
+
+    <!-- Botão para a página cabelereiro.html -->
+    <button onclick="location.href='/agenda'" style="margin-top: 20px; padding: 10px 20px;">
+        Agendar Atendimento
+    </button>
+
+    <h2>Lista de Cabeleireiros</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Cabelereiro</th>
+                <th>Telefone</th>
+            </tr>
+        </thead>
+        <tbody>
+            {#each cabelereiros}
+            <tr>
+                <td>{it.nome}</td>
+                <td>{it.telefone}</td>
+            </tr>
+            {/each}
+        </tbody>
+    </table>
+
+    <!-- Botão para a página cabelereiro.html -->
+    <button onclick="location.href='/cabelereiro'" style="margin-top: 20px; padding: 10px 20px;">
+        Cadastrar Cabeleireiros
+    </button>
+
+    <!-- Modal de Confirmação -->
+    <div id="deletionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <p>Tem certeza que deseja excluir este registro?</p>
+            <button onclick="deleteAgenda()">Confirmar</button>
+            <button onclick="closeModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        let agendaIdToDelete = null;
+
+        function confirmDeletion(id) {
+            agendaIdToDelete = id;
+            document.getElementById('deletionModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            agendaIdToDelete = null;
+            document.getElementById('deletionModal').style.display = 'none';
+        }
+
+        function deleteAgenda() {
+            if (agendaIdToDelete) {
+                fetch('/resources/agendas/excluir', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ id: agendaIdToDelete })
+                })
+                    .then(response => {
+                        if (response.status === 204) {
+                            alert('Agenda excluída com sucesso!');
+                            location.reload();
+                        } else {
+                            alert('Erro ao excluir agenda.');
+                        }
+                        closeModal();
+                    })
+                    .catch(error => {
+                        console.error('Erro:', error);
+                        alert('Erro ao excluir agenda.');
+                        closeModal();
+                    });
+            }
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('deletionModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+
+</html>
